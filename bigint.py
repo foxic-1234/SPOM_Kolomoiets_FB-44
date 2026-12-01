@@ -1,0 +1,70 @@
+W = 32
+MASK = (1 << W) - 1
+HEX_CHARS = "0123456789ABCDEF"
+def hex_char_value(c):
+    if '0' <= c <= '9':
+        return ord(c) - ord('0')
+    if 'A' <= c <= 'F':
+        return ord(c) - ord('A') + 10
+    raise ValueError("bad hex char: " + c)
+
+class BigInt:
+    def __init__(self, digits=None):
+
+        if digits is None:
+            digits = [0]
+        self.digits = list(digits)
+        self._normalize()
+
+    def _normalize(self):
+        while len(self.digits) > 1 and self.digits[-1] == 0:
+            self.digits.pop()
+
+    @staticmethod
+    def from_int(n):
+        if n < 0 or n > MASK:
+            raise ValueError("Integer out of range for BigInt")
+        return BigInt([n])
+    
+    def to_hex(self):
+        chars = []
+
+        i = len(self.digits) - 1
+        while i >= 0:
+            d = self.digits[i]
+            k = 7
+            while k >= 0:
+                nibble = (d >> (k * 4)) & 0xF
+                chars.append(HEX_CHARS[nibble])
+                k = k - 1
+            i = i - 1
+        start = 0
+        while start < len(chars) - 1 and chars[start] == '0':
+            start = start + 1
+        
+        return ''.join(chars[start:])
+
+    @staticmethod
+    def from_hex(s):
+        s = s.strip().upper()
+        if s.startswith("0X"):
+            s = s[2:]
+        if s == "":
+            raise ValueError("empty string")
+
+        digits = []
+        i = len(s)
+        while i > 0:
+            start = max(0, i - 8)
+
+            d = 0
+            j = start
+            while j < i:
+                d = (d << 4) | hex_char_value(s[j])
+                j = j + 1
+
+            digits.append(d)
+            i = start
+        return BigInt(digits)
+
+    

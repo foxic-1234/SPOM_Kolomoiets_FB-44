@@ -28,4 +28,6 @@ build/
 *.recipe
 *.iobj
 *.ipdb
-
+# Python cache
+__pycache__/
+*.pyc
