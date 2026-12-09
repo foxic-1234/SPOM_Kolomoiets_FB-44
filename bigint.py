@@ -158,3 +158,82 @@ class BigInt:
 
     def __sub__(self, other):
         return self.sub(other)
+
+    def mul_one_digit(self, b):
+        if b < 0 or b > MASK:
+            raise ValueError("digit out of range")
+        result = []
+        carry = 0
+
+        i = 0
+        while i < len(self.digits):
+            temp = self.digits[i] * b + carry
+            result.append(temp & MASK)
+            carry = temp >> W
+            i = i + 1
+
+        result.append(carry)
+        return BigInt(result)
+
+    def mul(self, other):
+        n = len(self.digits)
+        m = len(other.digits)
+        result = [0] * (n + m)
+
+        j = 0
+        while j < m:
+            b = other.digits[j]
+            if b != 0:
+                carry = 0
+                i = 0
+                while i < n:
+                    temp = result[i + j] + self.digits[i] * b + carry
+                    result[i + j] = temp & MASK
+                    carry = temp >> W
+                    i = i + 1
+                result[j + n] = carry
+            j = j + 1
+
+        return BigInt(result)
+
+    def __mul__(self, other):
+        return self.mul(other)
+
+    def square(self):
+        a = self.digits
+        n = len(a)
+        result = [0] * (2 * n)
+
+        i = 0
+        while i < n:
+            carry = 0
+            j = i + 1
+            while j < n:
+                temp = result[i + j] + a[i] * a[j] + carry
+                result[i + j] = temp & MASK
+                carry = temp >> W
+                j = j + 1
+            result[i + n] = carry
+            i = i + 1
+
+        carry = 0
+        k = 0
+        while k < 2 * n:
+            temp = (result[k] << 1) | carry
+            result[k] = temp & MASK
+            carry = temp >> W
+            k = k + 1
+
+        carry = 0
+        i = 0
+        while i < n:
+            sq = a[i] * a[i]
+            temp = result[2 * i] + (sq & MASK) + carry
+            result[2 * i] = temp & MASK
+            carry = temp >> W
+            temp = result[2 * i + 1] + (sq >> W) + carry
+            result[2 * i + 1] = temp & MASK
+            carry = temp >> W
+            i = i + 1
+
+        return BigInt(result)
