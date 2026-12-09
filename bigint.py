@@ -100,3 +100,61 @@ class BigInt:
 
     def __ne__(self, other):
         return self.cmp(other) != 0
+
+    def add(self, other):
+        n = max(len(self.digits), len(other.digits))
+        result = []
+        carry = 0
+
+        i = 0
+        while i < n:
+            if i < len(self.digits):
+                a = self.digits[i]
+            else:
+                a = 0
+            if i < len(other.digits):
+                b = other.digits[i]
+            else:
+                b = 0
+
+            temp = a + b + carry
+            result.append(temp & MASK)
+            carry = temp >> W
+            i = i + 1
+
+        if carry != 0:
+            result.append(carry)
+
+        return BigInt(result)
+
+    def __add__(self, other):
+        return self.add(other)
+
+    def sub(self, other):
+        if self.cmp(other) < 0:
+            raise ValueError("negative result: subtrahend is greater than minuend")
+
+        result = []
+        borrow = 0
+
+        i = 0
+        while i < len(self.digits):
+            a = self.digits[i]
+            if i < len(other.digits):
+                b = other.digits[i]
+            else:
+                b = 0
+
+            temp = a - b - borrow
+            if temp >= 0:
+                result.append(temp)
+                borrow = 0
+            else:
+                result.append(temp + (1 << W))
+                borrow = 1
+            i = i + 1
+
+        return BigInt(result)
+
+    def __sub__(self, other):
+        return self.sub(other)
