@@ -67,4 +67,36 @@ class BigInt:
             i = start
         return BigInt(digits)
 
+    def cmp(self, other):
+        if len(self.digits) > len(other.digits):
+            return 1
+        if len(self.digits) < len(other.digits):
+            return -1
+
+        i = len(self.digits) - 1
+        while i >= 0:
+            if self.digits[i] > other.digits[i]:
+                return 1
+            if self.digits[i] < other.digits[i]:
+                return -1
+            i = i - 1
+
+        return 0
     
+    def __lt__(self, other):
+        return self.cmp(other) < 0
+    
+    def __le__(self, other):
+        return self.cmp(other) <= 0
+    
+    def __gt__(self, other):
+        return self.cmp(other) > 0
+
+    def __ge__(self, other):
+        return self.cmp(other) >= 0
+
+    def __eq__(self, other):
+        return self.cmp(other) == 0
+
+    def __ne__(self, other):
+        return self.cmp(other) != 0
