@@ -159,22 +159,6 @@ class BigInt:
     def __sub__(self, other):
         return self.sub(other)
 
-    def mul_one_digit(self, b):
-        if b < 0 or b > MASK:
-            raise ValueError("digit out of range")
-        result = []
-        carry = 0
-
-        i = 0
-        while i < len(self.digits):
-            temp = self.digits[i] * b + carry
-            result.append(temp & MASK)
-            carry = temp >> W
-            i = i + 1
-
-        result.append(carry)
-        return BigInt(result)
-
     def mul(self, other):
         n = len(self.digits)
         m = len(other.digits)
@@ -330,3 +314,23 @@ class BigInt:
 
     def __divmod__(self, other):
         return self.div_mod(other)
+
+    def get_bit(self, i):
+        d = i // W
+        if d >= len(self.digits):
+            return 0
+        return (self.digits[d] >> (i % W)) & 1
+
+    def power(self, exp):
+        c = BigInt([1])
+        i = exp.bit_length() - 1
+        while i >= 0:
+            if exp.get_bit(i) == 1:
+                c = c * self
+            if i != 0:
+                c = c.square()
+            i = i - 1
+        return c
+
+    def __pow__(self, exp):
+        return self.power(exp)
