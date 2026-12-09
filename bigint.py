@@ -237,3 +237,68 @@ class BigInt:
             i = i + 1
 
         return BigInt(result)
+
+    def is_zero(self):
+        return len(self.digits) == 1 and self.digits[0] == 0
+
+    def bit_length(self):
+        if self.is_zero():
+            return 0
+        top = self.digits[-1]
+        bits = 0
+        while top > 0:
+            top = top >> 1
+            bits = bits + 1
+        return (len(self.digits) - 1) * W + bits
+
+    def shift_left(self, k):
+        if k < 0:
+            raise ValueError("negative shift")
+        if self.is_zero():
+            return BigInt()
+        digit_shift = k // W
+        bit_shift = k % W
+
+        result = [0] * digit_shift
+        if bit_shift == 0:
+            i = 0
+            while i < len(self.digits):
+                result.append(self.digits[i])
+                i = i + 1
+        else:
+            carry = 0
+            i = 0
+            while i < len(self.digits):
+                d = self.digits[i]
+                result.append(((d << bit_shift) & MASK) | carry)
+                carry = d >> (W - bit_shift)
+                i = i + 1
+            result.append(carry)
+
+        return BigInt(result)
+
+    def shift_right(self, k):
+        if k < 0:
+            raise ValueError("negative shift")
+        digit_shift = k // W
+        bit_shift = k % W
+        n = len(self.digits)
+        if digit_shift >= n:
+            return BigInt()
+
+        result = []
+        i = digit_shift
+        while i < n:
+            d = self.digits[i] >> bit_shift
+            if bit_shift != 0 and i + 1 < n:
+                d = d | ((self.digits[i + 1] << (W - bit_shift)) & MASK)
+            result.append(d)
+            i = i + 1
+
+        return BigInt(result)
+
+    def __lshift__(self, k):
+        return self.shift_left(k)
+
+    def __rshift__(self, k):
+        return self.shift_right(k)
