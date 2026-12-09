@@ -302,3 +302,31 @@ class BigInt:
 
     def __rshift__(self, k):
         return self.shift_right(k)
+
+    def div_mod(self, other):
+        if other.is_zero():
+            raise ZeroDivisionError("division by zero")
+        k = other.bit_length()
+        r = self
+        q = [0] * len(self.digits)
+
+        while r >= other:
+            t = r.bit_length()
+            c = other.shift_left(t - k)
+            if r < c:
+                t = t - 1
+                c = other.shift_left(t - k)
+            r = r - c
+            pos = t - k
+            q[pos // W] = q[pos // W] | (1 << (pos % W))
+
+        return BigInt(q), r
+
+    def __floordiv__(self, other):
+        return self.div_mod(other)[0]
+
+    def __mod__(self, other):
+        return self.div_mod(other)[1]
+
+    def __divmod__(self, other):
+        return self.div_mod(other)
