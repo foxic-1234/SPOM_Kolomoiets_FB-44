@@ -334,3 +334,67 @@ class BigInt:
 
     def __pow__(self, exp):
         return self.power(exp)
+
+    def gcd(self, other):
+        a = self
+        b = other
+        while not b.is_zero():
+            a, b = b, a % b
+        return a
+
+    def lcm(self, other):
+        if self.is_zero() or other.is_zero():
+            return BigInt()
+        return self // self.gcd(other) * other
+
+
+class Modulus:
+    def __init__(self, n):
+        if n.is_zero():
+            raise ZeroDivisionError("modulus is zero")
+        self.n = n
+        self.k = len(n.digits)
+        self.mu = BigInt([1]).shift_left(2 * self.k * W) // n
+
+    def reduce(self, x):
+        if len(x.digits) > 2 * self.k:
+            return x % self.n
+        q = x.shift_right((self.k - 1) * W)
+        q = q * self.mu
+        q = q.shift_right((self.k + 1) * W)
+        r = x - q * self.n
+        while r >= self.n:
+            r = r - self.n
+        return r
+
+    def add(self, a, b):
+        r = self.reduce(a) + self.reduce(b)
+        if r >= self.n:
+            r = r - self.n
+        return r
+
+    def sub(self, a, b):
+        a = self.reduce(a)
+        b = self.reduce(b)
+        if a >= b:
+            return a - b
+        return a + self.n - b
+
+    def mul(self, a, b):
+        return self.reduce(self.reduce(a) * self.reduce(b))
+
+    def square(self, a):
+        return self.reduce(self.reduce(a).square())
+
+    def pow(self, a, d):
+        a = self.reduce(a)
+        c = self.reduce(BigInt([1]))
+        m = d.bit_length()
+        i = 0
+        while i < m:
+            if d.get_bit(i) == 1:
+                c = self.reduce(c * a)
+            if i != m - 1:
+                a = self.reduce(a.square())
+            i = i + 1
+        return c
