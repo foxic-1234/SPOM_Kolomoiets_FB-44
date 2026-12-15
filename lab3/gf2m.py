@@ -95,3 +95,13 @@ def mul(a, b):
                 j = j + 1
         i = i + 1
     return reduce(c)
+
+
+def square(a):
+    c = [0] * (2 * WORDS)
+    i = 0
+    while i < M:
+        if get_bit(a, i) == 1:
+            flip_bit(c, 2 * i)
+        i = i + 1
+    return reduce(c)
