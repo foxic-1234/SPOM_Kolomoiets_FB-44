@@ -130,3 +130,24 @@ def to_bits(a):
             s = s + "0"
         i = i + 1
     return s
+
+
+def square(a):
+    r = [0] * WORDS
+    carry = get_bit(a, M - 1)
+    i = 0
+    while i < WORDS:
+        r[i] = ((a[i] << 1) & MASK) | carry
+        carry = a[i] >> (W - 1)
+        i = i + 1
+    r[WORDS - 1] = r[WORDS - 1] & TOP_MASK
+    return r
+
+
+def trace(a):
+    c = 0
+    i = 0
+    while i < M:
+        c = c ^ get_bit(a, i)
+        i = i + 1
+    return c
