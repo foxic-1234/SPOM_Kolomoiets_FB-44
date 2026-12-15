@@ -197,3 +197,28 @@ def power(a, e):
             r = mul(r, a)
         i = i - 1
     return r
+
+
+def inverse(a):
+    if is_zero(a):
+        raise ZeroDivisionError("zero has no inverse")
+    n = M - 1
+    i = 0
+    while (n >> i) > 1:
+        i = i + 1
+    b = a
+    k = 1
+    i = i - 1
+    while i >= 0:
+        t = b
+        j = 0
+        while j < k:
+            t = square(t)
+            j = j + 1
+        b = mul(b, t)
+        k = 2 * k
+        if (n >> i) & 1 == 1:
+            b = mul(square(b), a)
+            k = k + 1
+        i = i - 1
+    return square(b)
