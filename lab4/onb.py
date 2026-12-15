@@ -151,3 +151,38 @@ def trace(a):
         c = c ^ get_bit(a, i)
         i = i + 1
     return c
+
+
+def rotate_left(a):
+    r = [0] * WORDS
+    i = 0
+    while i < WORDS:
+        r[i] = a[i] >> 1
+        if i + 1 < WORDS:
+            r[i] = r[i] | ((a[i + 1] & 1) << (W - 1))
+        i = i + 1
+    if get_bit(a, 0) == 1:
+        flip_bit(r, M - 1)
+    return r
+
+
+def mul(u, v):
+    shifts = [0] * M
+    i = 0
+    while i < M:
+        shifts[i] = v
+        v = rotate_left(v)
+        i = i + 1
+    z = [0] * WORDS
+    i = 0
+    while i < M:
+        t = shifts[FIRST[i]]
+        if SECOND[i] != -1:
+            t = add(t, shifts[SECOND[i]])
+        j = 0
+        while j < WORDS:
+            z[j] = z[j] ^ (u[j] & t[j])
+            j = j + 1
+        u = rotate_left(u)
+        i = i + 1
+    return z
