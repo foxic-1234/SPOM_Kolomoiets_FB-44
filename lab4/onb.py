@@ -64,3 +64,69 @@ def build_lambda():
 FIRST = [-1] * M
 SECOND = [-1] * M
 build_lambda()
+
+
+def get_bit(a, i):
+    return (a[i // W] >> (i % W)) & 1
+
+
+def flip_bit(a, i):
+    a[i // W] = a[i // W] ^ (1 << (i % W))
+
+
+def zero():
+    return [0] * WORDS
+
+
+def one():
+    r = [0] * WORDS
+    i = 0
+    while i < WORDS:
+        r[i] = MASK
+        i = i + 1
+    r[WORDS - 1] = TOP_MASK
+    return r
+
+
+def is_zero(a):
+    i = 0
+    while i < WORDS:
+        if a[i] != 0:
+            return False
+        i = i + 1
+    return True
+
+
+def add(a, b):
+    r = [0] * WORDS
+    i = 0
+    while i < WORDS:
+        r[i] = a[i] ^ b[i]
+        i = i + 1
+    return r
+
+
+def from_bits(s):
+    if len(s) != M:
+        raise ValueError("bit string must have exactly M bits")
+    r = [0] * WORDS
+    i = 0
+    while i < M:
+        if s[i] == "1":
+            flip_bit(r, i)
+        elif s[i] != "0":
+            raise ValueError("bit string must contain only 0 and 1")
+        i = i + 1
+    return r
+
+
+def to_bits(a):
+    s = ""
+    i = 0
+    while i < M:
+        if get_bit(a, i) == 1:
+            s = s + "1"
+        else:
+            s = s + "0"
+        i = i + 1
+    return s
