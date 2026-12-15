@@ -357,6 +357,8 @@ class Modulus:
         self.mu = BigInt([1]).shift_left(2 * self.k * W) // n
 
     def reduce(self, x):
+        if x < self.n:
+            return x
         if len(x.digits) > 2 * self.k:
             return x % self.n
         q = x.shift_right((self.k - 1) * W)
