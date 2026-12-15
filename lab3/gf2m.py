@@ -116,3 +116,14 @@ def trace(a):
         r = add(r, t)
         i = i + 1
     return get_bit(r, 0)
+
+
+def power(a, e):
+    r = one()
+    i = M - 1
+    while i >= 0:
+        r = square(r)
+        if get_bit(e, i) == 1:
+            r = mul(r, a)
+        i = i - 1
+    return r
