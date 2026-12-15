@@ -78,3 +78,20 @@ def reduce(c):
         r[i] = t[i]
         i = i + 1
     return r
+
+
+def mul(a, b):
+    c = [0] * (2 * WORDS)
+    i = 0
+    while i < M:
+        if get_bit(b, i) == 1:
+            k = i // W
+            s = i % W
+            j = 0
+            while j < WORDS:
+                t = a[j] << s
+                c[j + k] = c[j + k] ^ (t & MASK)
+                c[j + k + 1] = c[j + k + 1] ^ (t >> W)
+                j = j + 1
+        i = i + 1
+    return reduce(c)
