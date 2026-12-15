@@ -127,3 +127,25 @@ def power(a, e):
             r = mul(r, a)
         i = i - 1
     return r
+
+
+def is_zero(a):
+    i = 0
+    while i < WORDS:
+        if a[i] != 0:
+            return False
+        i = i + 1
+    return True
+
+
+def inverse(a):
+    if is_zero(a):
+        raise ZeroDivisionError("zero has no inverse")
+    t = a
+    r = one()
+    i = 1
+    while i < M:
+        t = square(t)
+        r = mul(r, t)
+        i = i + 1
+    return r
