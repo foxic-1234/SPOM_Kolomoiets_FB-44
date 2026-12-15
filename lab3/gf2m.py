@@ -105,3 +105,14 @@ def square(a):
             flip_bit(c, 2 * i)
         i = i + 1
     return reduce(c)
+
+
+def trace(a):
+    t = a
+    r = a
+    i = 1
+    while i < M:
+        t = square(t)
+        r = add(r, t)
+        i = i + 1
+    return get_bit(r, 0)
