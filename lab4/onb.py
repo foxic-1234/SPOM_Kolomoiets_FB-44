@@ -36,3 +36,31 @@ def onb_exists(m):
     if p % 4 == 3 and k == m:
         return True
     return False
+
+
+def build_lambda():
+    powers = [0] * M
+    t = 1
+    i = 0
+    while i < M:
+        powers[i] = t
+        t = (t * 2) % P
+        i = i + 1
+    i = 0
+    while i < M:
+        j = 0
+        while j < M:
+            a = powers[i]
+            b = powers[j]
+            if (a + b) % P == 1 or (a - b) % P == 1 or (b - a) % P == 1 or (-a - b) % P == 1:
+                if FIRST[i] == -1:
+                    FIRST[i] = j
+                else:
+                    SECOND[i] = j
+            j = j + 1
+        i = i + 1
+
+
+FIRST = [-1] * M
+SECOND = [-1] * M
+build_lambda()
